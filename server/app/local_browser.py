@@ -26,6 +26,10 @@ READY_TIMEOUT_S = 9.0
 # so no window or tab is left behind.
 IDLE_CLOSE_S = float(os.getenv("AGENTX_BROWSER_IDLE_S", "30"))
 OFFSCREEN_ARGS = ["--window-position=-32000,-32000", "--window-size=1366,900"]
+# In a cloud container: Chrome runs on a virtual screen (Xvfb, see the Dockerfile) and needs these extra args.
+CHROME_CHANNEL = os.getenv("AGENTX_CHROME_CHANNEL", "chrome")
+EXTRA_ARGS = os.getenv("AGENTX_CHROME_ARGS", "").split()
+SETUP_WINDOW = os.getenv("AGENTX_SETUP_WINDOW", "1") == "1"  # 0 on a server: nobody can see its screen
 SETUP_STORES = ["https://www.amazon.in/", "https://www.flipkart.com/", "https://www.bigbasket.com/",
                 "https://www.jiomart.com/", "https://www.croma.com/"]
 
@@ -62,8 +66,8 @@ class LocalBrowser:
                     self._pw = await async_playwright().start()
                 PROFILE_DIR.mkdir(parents=True, exist_ok=True)
                 self._ctx = await self._pw.chromium.launch_persistent_context(
-                    str(PROFILE_DIR), channel="chrome", headless=False,
-                    args=OFFSCREEN_ARGS if self.offscreen else [],
+                    str(PROFILE_DIR), channel=CHROME_CHANNEL, headless=False,
+                    args=(OFFSCREEN_ARGS if self.offscreen else []) + EXTRA_ARGS,
                     viewport={"width": 1366, "height": 900}, locale="en-IN",
                 )
                 self._ctx.on("close", lambda *_: self._on_closed())
@@ -161,6 +165,9 @@ class LocalBrowser:
     async def open_setup(self) -> None:
         """Open the stores in a visible window so the shopper can set a delivery location once.
         The window stays open until the shopper closes it."""
+        if not SETUP_WINDOW:
+            raise BridgeError("Store locations can only be set when Alpaca runs on your own computer: on a hosted "
+                              "server its Chrome window isn't visible to you.")
         if self._idle_task:
             self._idle_task.cancel()
             self._idle_task = None

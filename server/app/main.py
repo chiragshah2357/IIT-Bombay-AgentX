@@ -30,7 +30,7 @@ from fastapi import Body, FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 
-from .bridge import bridge  # noqa: E402
+from .bridge import BridgeError, bridge  # noqa: E402
 from .context import BROWSER_MODE, browser  # noqa: E402
 from .local_browser import local_browser  # noqa: E402
 
@@ -178,6 +178,8 @@ async def browser_setup():
         raise HTTPException(400, "Using the extension: set locations in your own Chrome instead.")
     try:
         await local_browser.open_setup()
+    except BridgeError as e:
+        raise HTTPException(400, str(e))
     except Exception as e:
         raise HTTPException(500, f"Couldn't open Chrome: {e}")
     return {"opened": True}
@@ -254,7 +256,8 @@ async def _website_chat(ws: WebSocket, msg: dict) -> None:
             pending_answers.pop(run_id, None)
 
     try:
-        await handle_message(msg.get("chat_id"), msg.get("text", ""), msg.get("image"), send, ask, run_lock, BASE_URL)
+        # "" = report links relative to the site, so they work on any host
+        await handle_message(msg.get("chat_id"), msg.get("text", ""), msg.get("image"), send, ask, run_lock, "")
     except Exception as e:  # never leave the page hanging
         logging.getLogger("uvicorn.error").exception("chat failed")
         await send({"type": "reply", "chat_id": msg.get("chat_id"), "text": f"Something went wrong: {e}"})
