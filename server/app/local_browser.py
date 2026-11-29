@@ -22,6 +22,9 @@ from .evidence import ROOT
 EXTRACT_JS = (ROOT / "extension" / "content" / "extract.js").read_text(encoding="utf-8")
 PROFILE_DIR = ROOT / "data" / "browser-profile"
 READY_TIMEOUT_S = 9.0
+# Chrome is kept between searches so follow-ups start fast, then closed once nothing has been read for this long,
+# so no window or tab is left behind.
+IDLE_CLOSE_S = float(os.getenv("AGENTX_BROWSER_IDLE_S", "30"))
 OFFSCREEN_ARGS = ["--window-position=-32000,-32000", "--window-size=1366,900"]
 SETUP_STORES = ["https://www.amazon.in/", "https://www.flipkart.com/", "https://www.bigbasket.com/",
                 "https://www.jiomart.com/", "https://www.croma.com/"]
@@ -41,6 +44,9 @@ class LocalBrowser:
         self._lock = asyncio.Lock()
         self.offscreen = os.getenv("AGENTX_SHOW_BROWSER", "0") != "1"
         self.last_error: str | None = None
+        self._active = 0           # pages being read right now
+        self._idle_task: asyncio.Task | None = None
+        self._setup_open = False   # the shopper is setting delivery locations: never auto-close
 
     @property
     def connected(self) -> bool:  # same name as the extension bridge, for status reporting
@@ -60,7 +66,7 @@ class LocalBrowser:
                     args=OFFSCREEN_ARGS if self.offscreen else [],
                     viewport={"width": 1366, "height": 900}, locale="en-IN",
                 )
-                self._ctx.on("close", lambda *_: setattr(self, "_ctx", None))
+                self._ctx.on("close", lambda *_: self._on_closed())
                 self.last_error = None
             except Exception as e:
                 self.last_error = f"couldn't start Chrome: {e}"
@@ -75,7 +81,43 @@ class LocalBrowser:
         except asyncio.TimeoutError:
             raise BridgeError(f"page took longer than {timeout:.0f}s: {args['url']}") from None
 
+    def _on_closed(self) -> None:
+        self._ctx = None
+        self._setup_open = False
+
+    def _began(self) -> None:
+        self._active += 1
+        if self._idle_task:
+            self._idle_task.cancel()
+            self._idle_task = None
+
+    def _finished(self) -> None:
+        self._active = max(0, self._active - 1)
+        if self._active == 0 and not self._setup_open:
+            self._idle_task = asyncio.get_running_loop().create_task(self._close_when_idle())
+
+    async def _close_when_idle(self) -> None:
+        try:
+            await asyncio.sleep(IDLE_CLOSE_S)
+        except asyncio.CancelledError:
+            return
+        async with self._lock:
+            if self._active or self._setup_open or self._ctx is None:
+                return
+            ctx, self._ctx = self._ctx, None
+            try:
+                await ctx.close()  # closes the Chrome window and its tabs
+            except Exception:
+                pass
+
     async def _visit(self, url: str, want_shot: bool) -> dict:
+        self._began()
+        try:
+            return await self._read(url, want_shot)
+        finally:
+            self._finished()
+
+    async def _read(self, url: str, want_shot: bool) -> dict:
         ctx = await self._context()
         page = await ctx.new_page()
         try:
@@ -111,11 +153,19 @@ class LocalBrowser:
                     data["screenshot_error"] = str(e)
             return data
         finally:
-            await page.close()
+            try:
+                await page.close()
+            except Exception:
+                pass
 
     async def open_setup(self) -> None:
-        """Open the stores in a visible window so the shopper can set a delivery location once."""
+        """Open the stores in a visible window so the shopper can set a delivery location once.
+        The window stays open until the shopper closes it."""
+        if self._idle_task:
+            self._idle_task.cancel()
+            self._idle_task = None
         ctx = await self._context()
+        self._setup_open = True
         pages = []
         for url in SETUP_STORES:
             p = await ctx.new_page()
