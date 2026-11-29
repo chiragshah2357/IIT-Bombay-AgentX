@@ -418,14 +418,34 @@ $("#prefs-clear").addEventListener("click", async () => {
   toast("Learned preferences cleared");
 });
 
+// ---------- hosted preview (Vercel etc.): no agents server behind this page ----------
+const HOSTED = !["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)
+  || new URLSearchParams(location.search).has("hosted");
+function showHostedPreview() {
+  $("#hosted-note").hidden = false;
+  $("#browser-hint").remove();
+  document.querySelector(".examples").hidden = true;
+  input.disabled = true; sendBtn.disabled = true;
+  input.placeholder = "Searches run on the team's laptop. See the note above.";
+  $("#attach").disabled = true;
+  $("#open-settings").hidden = true;
+  $(".bar-right .conn#conn-server").hidden = true;
+  $(".bar-right .conn#conn-browser").hidden = true;
+  $("#chats-empty").textContent = "Chats are saved on the laptop running Alpaca.";
+}
+
 // ---------- start ----------
 // Keep the frame pinned even if something tries to scroll it (focus jumps at high zoom).
 for (const n of [document.documentElement, document.body, $(".layout"), $(".thread-wrap")]) {
   n.addEventListener("scroll", () => { n.scrollTop = 0; n.scrollLeft = 0; });
 }
 resetAgents();
-connect();
-loadChats();
-const startChat = new URLSearchParams(location.search).get("chat");
-if (startChat) openChat(startChat);
+if (HOSTED) {
+  showHostedPreview();
+} else {
+  connect();
+  loadChats();
+  const startChat = new URLSearchParams(location.search).get("chat");
+  if (startChat) openChat(startChat);
+}
 autosize();

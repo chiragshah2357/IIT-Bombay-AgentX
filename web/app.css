@@ -199,3 +199,9 @@ table.cmp tr.top td { background: var(--mauve-soft); }
 .agents::-webkit-scrollbar, .thread::-webkit-scrollbar, .chats::-webkit-scrollbar { width: 8px; }
 .agents::-webkit-scrollbar-thumb, .thread::-webkit-scrollbar-thumb, .chats::-webkit-scrollbar-thumb { background: var(--stone); border-radius: 8px; }
 .agents::-webkit-scrollbar-thumb:hover, .thread::-webkit-scrollbar-thumb:hover, .chats::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+/* Hosted preview (e.g. Vercel): no agents server behind the page. */
+.hosted { margin-top: 28px; padding: 20px 22px; border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--bone-2); max-width: 640px; }
+.hosted h2 { margin: 0 0 8px; font-size: 18px; letter-spacing: -.01em; }
+.hosted p { color: var(--slate); margin: 0 0 12px !important; }
+.hosted a:not(.btn) { color: var(--plum); font-weight: 600; }

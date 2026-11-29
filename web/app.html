@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Alpaca</title>
   <link rel="icon" type="image/png" href="/static/favicon.png">
-  <link rel="stylesheet" href="/static/base.css?v=9">
-  <link rel="stylesheet" href="/static/app.css?v=9">
+  <link rel="stylesheet" href="/static/base.css?v=10">
+  <link rel="stylesheet" href="/static/app.css?v=10">
 </head>
 <body>
   <header class="bar">
@@ -41,6 +41,16 @@
             <button type="button" class="example">Nike running shoes</button>
             <button type="button" class="example">wireless earbuds under 3k</button>
             <button type="button" class="example">sunscreen for oily skin</button>
+          </div>
+          <div class="hosted" id="hosted-note" hidden>
+            <h2>This is the hosted preview</h2>
+            <p>Alpaca's agents run on the team's laptop: they read each store in a real Chrome window and keep your
+              chats, settings and evidence reports on that machine, which a web host can't do. So searches don't run
+              from this page.</p>
+            <p>To try it yourself, follow the setup in the
+              <a href="https://github.com/chiragshah2357/IIT-Bombay-AgentX#setup-about-5-minutes" target="_blank" rel="noopener">project README</a>.
+              It needs Python, Google Chrome and a Claude API key.</p>
+            <a class="btn" href="https://github.com/chiragshah2357/IIT-Bombay-AgentX" target="_blank" rel="noopener">View the code on GitHub</a>
           </div>
           <p class="hint" id="browser-hint" hidden>The browser that reads the stores isn't available. Check Google Chrome is installed and the server is running.</p>
         </section>
@@ -114,6 +124,6 @@
   </dialog>
 
   <div class="toast" id="toast" role="status" hidden></div>
-  <script src="/static/app.js?v=9"></script>
+  <script src="/static/app.js?v=10"></script>
 </body>
 </html>

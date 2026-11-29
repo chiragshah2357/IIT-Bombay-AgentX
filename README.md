@@ -31,12 +31,17 @@ Design: [docs/design.md](docs/design.md).
    copy .env.example .env      # then put your Claude API key after ANTHROPIC_API_KEY=
    uvicorn app.main:app --port 8000
    ```
-2. **Extension** (Chrome or Edge): open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, pick the
-   `extension/` folder. Click the extension's toolbar icon to open the side panel. Both status dots (server, browser) should
-   turn green.
-3. **Agent window:** on the first run the extension opens a separate Chrome window for its tabs. **Keep it visible on screen**
-   (not minimised, not fully covered), so pages render and screenshots aren't blank. Signing in to Amazon/Flipkart in your
-   normal Chrome profile beforehand helps: stores then show delivery and payment details for your saved address.
+2. Open **http://localhost:8000**. The server reads the stores in its own minimized Chrome window, so no extension is
+   needed. In the app, open **Settings** and use **Set delivery location on stores** once.
+3. **Optional, the Chrome extension** instead of the server's own Chrome: start the server with
+   `AGENTX_BROWSER=extension`, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick
+   the `extension/` folder.
+
+### Hosted preview (Vercel)
+
+The `web/` folder deploys to Vercel as a static site (Root Directory `web`, preset **Other**, no environment
+variables). It shows the landing page and a preview of the app that explains searches run on the machine hosting the
+server, since the agents need a real Chrome window and a disk. `web/vercel.json` maps the routes.
 
 ## Website
 
