@@ -1,120 +1,164 @@
 # Alpaca
 
-**AgentX: The Agentic Commerce Challenge (Techfest, IIT Bombay) · Challenge 1: Anticipatory Commerce**
+**Shopping search that asks, checks and proves.**
+Built for AgentX: The Agentic Commerce Challenge (Techfest, IIT Bombay 2026), Challenge 1: Anticipatory Commerce.
 
-Type a vague request ("good quality coffee") into a Chrome side panel. A team of Claude agents asks the few questions that
-matter for that product, checks every Indian store that sells it, works out what you'd really pay after offers, shows
-COD / card / UPI / EMI per store, and ranks the options. Every price is backed by a screenshot and the exact page text it
-was read from.
+Describe what you want in plain words ("good quality coffee") or attach a product photo. A team of Claude agents asks the
+few questions that change the answer, reads up to ten Indian stores at once, works out what you'd really pay after
+offers, shows cash on delivery / card / UPI per store, and ranks the options in one table. Every price is backed by the
+exact page text it was read from and a screenshot, in an evidence report written for every search.
 
 ```
-Side panel ──ws/ui──► FastAPI + LangGraph ──► Claude (claude-sonnet-5-5)
-Background ◄─ws/browser─┘        │
-  └─ agent window: ONE tab visits store pages in YOUR browser, reads them, screenshots them
+Website (/ and /app) ──ws/ui──► FastAPI server + LangGraph ──► Claude (claude-sonnet-5-5)
+                                        │
+                                        └─► Chrome (Playwright, off-screen) reads each store's results page
 ```
 
-Agents: **Clarifier → Query planner → Store discovery → Store workers ×N in parallel (one of them web-searches for brand sites) → Deals → Trust → Ranker**.
-Speed target: results within ~35 s of answering the questions (the panel shows the real time each run).
-Each store worker reads the top 3 results straight from the store's search page (no product pages), so a run stays quick;
-results come back as one comparison table.
-Prices and discounts are calculated in code ([server/app/pricing.py](server/app/pricing.py)), not by the model. A listing whose
-price isn't literally on the page is dropped ([server/app/guard.py](server/app/guard.py)).
+## How it works
 
-Design: [docs/design.md](docs/design.md).
+1. **Vision** (only when a photo is attached) identifies the product: brand, model, colour.
+2. **Router** reads the whole conversation: a new search, a change to the last one ("only COD", "cheaper"), or a
+   question about results already shown (answered without searching again).
+3. **Clarifier** asks 2–4 questions that fit the product (size for shoes, grind for coffee), skipping anything known
+   from Settings or past chats.
+4. **Query planner** writes a short shopper-style search plus match rules, and turns the budget into each store's own
+   price filter (Amazon and Flipkart).
+5. **Store discovery** picks up to 10 stores for the product type. **Store workers**, one per store, read the stores'
+   results pages 4 at a time and keep the top 4 matches each.
+6. **Deals** computes the effective price in code: bank offers on your saved cards, coupons, buy-two bundles, delivery.
+7. **Trust** separates official sellers from third parties and weights ratings by review count.
+8. **Ranker** returns up to 10 options, several per store when they fit, with a reason for each.
+9. **Preference** learns sizes, brands and budgets from your chats, so later searches ask less.
+
+The model never does arithmetic and never states a price on its own: a listing is kept only if its price appears on the
+store's page ([server/app/guard.py](server/app/guard.py)); offers are parsed and applied in
+[server/app/pricing.py](server/app/pricing.py). A hard time limit keeps results to about 25–35 seconds after your
+answers; a store still loading at the limit is cut, and whatever it already verified is kept.
+
+Design notes: [docs/design.md](docs/design.md).
 
 ## Setup (about 5 minutes)
 
-1. **Server** (Python 3.11+, Google Chrome installed):
-   ```powershell
-   cd server
-   pip install -r requirements.txt
-   copy .env.example .env      # then put your Claude API key after ANTHROPIC_API_KEY=
-   uvicorn app.main:app --port 8000
-   ```
-2. Open **http://localhost:8000**. The server reads the stores in its own off-screen Chrome window, so no extension is
-   needed. In the app, open **Settings** and use **Set delivery location on stores** once.
-3. **Optional, the Chrome extension** instead of the server's own Chrome: start the server with
-   `AGENTX_BROWSER=extension`, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick
-   the `extension/` folder.
+You need Python 3.11+, Google Chrome and a Claude API key.
+
+```powershell
+cd server
+pip install -r requirements.txt
+copy .env.example .env
+```
+
+Put your key after `ANTHROPIC_API_KEY=` in `server/.env` (a `.env` in the project root also works). Never commit it:
+`.env` is git-ignored. Then start the server:
+
+```powershell
+uvicorn app.main:app --port 8000
+```
+
+Open **http://localhost:8000**. In the app, open **Settings**, fill in your pincode and the banks of your cards, then
+use **Set delivery location on stores** once.
+
+## Using it
+
+- `/` is the landing page: why it beats a regular search, and how the agents work.
+- `/app` is the shopper:
+  - **Left:** your past chats. **Middle:** the chat, question cards and the results table. **Right:** every agent
+    working live, with timings; the panel scrolls.
+  - Type a request, or **attach a photo** (paperclip, paste or drag-drop) to find that product or the closest matches.
+  - Follow-ups work in the same chat: "only COD", "cheaper ones", "which one is official?".
+  - **Open the evidence report** under each result: questions asked, the page text behind every price, every store and
+    why it had no results, screenshots, and each agent's timing.
+  - **Settings:** name, email, phone, address, pincode and card banks (bank names only). Your pincode is never asked
+    again, and bank offers on your cards are applied to prices. It also shows what the Preference agent has learned,
+    with a button to clear it.
+
+**The agents' browser.** The server drives your installed Chrome itself, with its own profile in `data/browser-profile`
+(separate from your normal Chrome). Its window opens off-screen, so you don't see store tabs while it searches, and it
+closes about 30 seconds after the last page is read. "Set delivery location on stores" brings it on-screen with Amazon,
+Flipkart, BigBasket, JioMart and Croma open; it stays until you close it. Headless mode isn't used because some stores
+(e.g. Myntra) refuse it. Set `AGENTX_SHOW_BROWSER=1` to watch it work.
+
+**Stores**, up to 10 per search by product type: Amazon, Flipkart, Myntra, Ajio, Nykaa, Nykaa Fashion, Purplle,
+Decathlon, BigBasket, JioMart, Croma, Reliance Digital, Vijay Sales, Pepperfry, Tata CLiQ and Snapdeal. BigBasket, JioMart
+and Croma need a delivery location set first.
+
+Chats, settings, photos and the browser profile stay in `data/` on this computer; reports go to `reports/`. Neither is
+committed. There's no login.
+
+### Optional: the Chrome extension
+
+The `extension/` folder is an earlier front end: a Chrome side panel that browses through your own Chrome. To use it,
+start the server with `AGENTX_BROWSER=extension`, open `chrome://extensions`, turn on **Developer mode**, click
+**Load unpacked** and pick `extension/`.
 
 ### Hosted preview (Vercel)
 
-The `web/` folder deploys to Vercel as a static site (Root Directory `web`, preset **Other**, no environment
-variables). It shows the landing page and a preview of the app that explains searches run on the machine hosting the
-server, since the agents need a real Chrome window and a disk. `web/vercel.json` maps the routes.
+The `web/` folder deploys to Vercel as a static site: Root Directory `web`, preset **Other**, no environment variables.
+It serves the landing page, and `/app` explains that searches run on the machine hosting the server, since the agents
+need a real Chrome window and a disk. `web/vercel.json` maps the routes. The full app needs a machine that can run
+Chrome, such as the laptop running the server.
 
-## Website
+## Test suite and reports
 
-With the server running, open **http://localhost:8000**.
+Every search writes `reports/<run_id>/` with `report.html`, `trace.json` and `screens/*.jpg`.
 
-- `/` is the landing page: why it beats a regular search, and how the agents work.
-- `/app` is the shopper: past chats on the left, the chat in the middle, and every agent working live on the right.
-  - Type a request or **attach a product photo** (📎, paste or drag-drop). The Vision agent identifies the product
-    and the stores are searched for it or its closest matches.
-  - Follow-ups work in the same chat ("only COD", "cheaper ones", "which one is official?"). The Router agent decides
-    whether to search again, refine, or answer from the results already shown.
-  - **Settings** holds your name, email, phone, address, pincode and the banks of cards you have. The agents never
-    ask your pincode again, and bank offers on your cards are applied to prices.
-  - The Preference agent learns from past chats (sizes, brands, budgets). See and clear it in Settings.
-- **No extension needed.** The server reads the stores itself in its own Chrome window (Playwright driving your
-  installed Google Chrome), which opens off-screen (invisible) and reads 4 pages at a time. It uses its own profile in
-  `data/browser-profile`, separate from your normal Chrome. Hidden "headless" mode isn't used because some stores
-  (e.g. Myntra) refuse it.
-- **Settings, then "Set delivery location on stores"** opens Amazon, Flipkart, BigBasket, JioMart and Croma in that
-  window. Set your pincode on each once; it's remembered. (BigBasket, JioMart and Croma show nothing without it.)
-- Up to 10 stores per search, chosen by product type: Amazon, Flipkart, Myntra, Ajio, Nykaa, Nykaa Fashion, Purplle,
-  Decathlon, BigBasket, JioMart, Croma, Reliance Digital, Vijay Sales, Pepperfry, Tata CLiQ and Snapdeal. Each was
-  checked to load with prices.
-- To use the Chrome extension instead, start the server with `AGENTX_BROWSER=extension`.
-- Chats, settings and photos are stored in `data/` on this computer. There's no login.
+[testcases/cases.yaml](testcases/cases.yaml) holds 12 benchmark cases across fashion, beauty, grocery, electronics and
+home. With the server running:
 
-## Use the extension side panel
+```powershell
+cd server
+python -m app.run_tests
+```
 
-- **Shop tab:** type a request, answer the question cards, read the ranked results, then click **Open evidence report**.
-- **Agents tab:** a live timeline of every agent's decision. Record this for the demo video.
-- **Run test suite:** runs all 12 cases in [testcases/cases.yaml](testcases/cases.yaml). A simulated shopper answers the
-  questions, and checks are scored. The summary goes to `reports/suite-*/summary.html`, which links each case's report.
-  - From a terminal, with the server running: `python -m app.run_tests` (all cases) or `python -m app.run_tests nike-pegasus`.
+Run a single case with `python -m app.run_tests nike-pegasus`. A simulated shopper answers each case's questions from its
+profile, a judge scores whether the questions were relevant, and checks are scored per case. Results go to
+`reports/suite-*/summary.html`, which links each case's report. The full suite takes about 10–15 minutes.
 
-Each run writes `reports/<run_id>/` with `report.html`, `trace.json` and `screens/*.jpg`. Those folders are your Round 1 proof.
-
-## Tests
+## Unit tests
 
 ```powershell
 cd server
 python -m pytest -q
 ```
 
-These cover the pricing math (bundle, bank and cart-value offers), the anti-hallucination guard, store URLs, the browser
-bridge (timeouts, disconnects), and a full offline run of the graph with a fake browser and a fake Claude (questions,
-parallel stores, a blocked store, a dropped invented price, the card follow-up question, and the report).
+42 tests, no network or API key needed. They cover the pricing math and offer parsing, the anti-hallucination guard,
+store URLs and price filters, the browser bridge and the off-screen browser's idle close, the store time limit, chat
+storage, the website chat flow (search, follow-up answer, refinement, photo search, learned preferences), and a full
+offline run of the agent graph with a fake browser and a fake Claude.
 
 ## Settings (`server/.env`)
 
 | Variable | Default | What it does |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | — | required |
-| `AGENTX_MODEL` | `claude-sonnet-5-5` | model for every agent |
-| `AGENTX_EFFORT` | `low` | clarifier, planner, ranker (`low` … `max`) |
-| `AGENTX_FAST_EFFORT` | `low` | page reading, matching, web search |
-| `AGENTX_PER_STORE` | `3` | top results read from each store's search page |
-| `AGENTX_MAX_PAGE_CHARS` | `25000` | page text sent to Claude per page |
-| `AGENTX_SEARCH_BUDGET_S` | `30` | hard time limit for the store search; slower stores are cut, verified results kept |
-| `AGENTX_MAX_EXTRA_STORES` | `3` | extra stores found by web search |
+| `ANTHROPIC_API_KEY` | none | Required |
+| `AGENTX_MODEL` | `claude-sonnet-5-5` | Model for every agent |
+| `AGENTX_EFFORT` | `low` | Effort for the clarifier, planner and ranker (`low` to `max`) |
+| `AGENTX_FAST_EFFORT` | `low` | Effort for page reading and web search |
+| `AGENTX_BROWSER` | `local` | `local`: the server's own Chrome. `extension`: the Chrome extension |
+| `AGENTX_TABS` | `4` | Store pages read at the same time |
+| `AGENTX_PER_STORE` | `4` | Top results kept from each store's results page |
+| `AGENTX_SEARCH_BUDGET_S` | `30` | Time limit for the store search, in seconds |
+| `AGENTX_BROWSER_IDLE_S` | `30` | Seconds after the last page read before the agents' Chrome closes |
+| `AGENTX_SHOW_BROWSER` | `0` | `1` shows the agents' Chrome window instead of keeping it off-screen |
+| `AGENTX_MAX_PAGE_CHARS` | `25000` | Page text sent to Claude per page |
+| `AGENTX_WEB_SEARCH` | `0` | `1` adds a web search for brand sites and other stores (slower) |
+| `AGENTX_MAX_EXTRA_STORES` | `2` | Extra stores the web search may add |
 
 ## Limits (by design)
 
 - Never adds to cart, checks out or pays, and never solves CAPTCHAs. A store showing a bot check is marked **blocked**.
-- Payment options the product page doesn't show are reported as **unknown**, never guessed.
-- One shopping run at a time.
+- Payment options a store doesn't show are reported as unknown ("?"), never guessed.
+- One shopping search at a time.
 
-## Round 1 submission checklist (due 30 Nov 2026, 11:59 PM IST)
+## Project layout
 
-- [ ] Abstract (≤500 words)
-- [ ] 3-minute demo video: Shop tab plus Agents tab, then the evidence report
-- [ ] Code repository link
-- [ ] Test-case outputs: the `reports/suite-*/` folder plus each case's report folder
-- [ ] Everything in one Google Drive folder; the **Team Leader** pastes the link in "Submission Link" on techfest.org
+```
+server/app/          FastAPI server, LangGraph graph, agents (agents/), storage, pricing, evidence reports
+server/tests/        unit tests
+web/                 website: landing page, app, logo, vercel.json
+extension/           optional Chrome extension (side panel + page reader shared with the server)
+testcases/           benchmark cases for the test suite
+docs/                design notes
+```
 
 ## License
 
