@@ -3,8 +3,9 @@ works without the extension.
 
 - Own profile in data/browser-profile (separate from your normal Chrome), so a delivery location set once
   on each store is remembered.
-- Starts minimized and reads several store pages at once. (Hidden "headless" mode is refused by some stores,
-  e.g. Myntra; a normal, minimized window is not.)
+- Opens its window off-screen, so nobody using the computer sees it, and reads several store pages at once.
+  (Hidden "headless" mode is refused by some stores, e.g. Myntra; a normal window that is simply placed off-screen
+  is not.) AGENTX_SHOW_BROWSER=1 shows the window instead, e.g. to watch it work.
 - Same page reader as the extension (extension/content/extract.js), same output shape, so the agents
   don't care which browser fetched the page. Bot checks are reported as blocked, never bypassed.
 """
@@ -21,6 +22,7 @@ from .evidence import ROOT
 EXTRACT_JS = (ROOT / "extension" / "content" / "extract.js").read_text(encoding="utf-8")
 PROFILE_DIR = ROOT / "data" / "browser-profile"
 READY_TIMEOUT_S = 9.0
+OFFSCREEN_ARGS = ["--window-position=-32000,-32000", "--window-size=1366,900"]
 SETUP_STORES = ["https://www.amazon.in/", "https://www.flipkart.com/", "https://www.bigbasket.com/",
                 "https://www.jiomart.com/", "https://www.croma.com/"]
 
@@ -37,7 +39,7 @@ class LocalBrowser:
         self._pw = None
         self._ctx = None
         self._lock = asyncio.Lock()
-        self.minimized = os.getenv("AGENTX_SHOW_BROWSER", "0") != "1"
+        self.offscreen = os.getenv("AGENTX_SHOW_BROWSER", "0") != "1"
         self.last_error: str | None = None
 
     @property
@@ -55,7 +57,7 @@ class LocalBrowser:
                 PROFILE_DIR.mkdir(parents=True, exist_ok=True)
                 self._ctx = await self._pw.chromium.launch_persistent_context(
                     str(PROFILE_DIR), channel="chrome", headless=False,
-                    args=["--start-minimized"] if self.minimized else [],
+                    args=OFFSCREEN_ARGS if self.offscreen else [],
                     viewport={"width": 1366, "height": 900}, locale="en-IN",
                 )
                 self._ctx.on("close", lambda *_: setattr(self, "_ctx", None))
@@ -122,13 +124,23 @@ class LocalBrowser:
                 await p.goto(url, wait_until="domcontentloaded", timeout=20000)
             except Exception:
                 pass
-        try:  # un-minimize so the shopper actually sees the window
+        try:  # bring the off-screen window onto the screen so the shopper can use it
             cdp = await ctx.new_cdp_session(pages[0])
             win = await cdp.send("Browser.getWindowForTarget")
             await cdp.send("Browser.setWindowBounds", {"windowId": win["windowId"], "bounds": {"windowState": "normal"}})
+            await cdp.send("Browser.setWindowBounds", {"windowId": win["windowId"],
+                                                       "bounds": {"left": 80, "top": 60, "width": 1280, "height": 860}})
             await pages[0].bring_to_front()
         except Exception:
             pass
+
+    async def window_bounds(self) -> dict:
+        """Where the agents' Chrome window is on screen (for checks)."""
+        ctx = await self._context()
+        page = ctx.pages[0] if ctx.pages else await ctx.new_page()
+        cdp = await ctx.new_cdp_session(page)
+        win = await cdp.send("Browser.getWindowForTarget")
+        return (await cdp.send("Browser.getWindowBounds", {"windowId": win["windowId"]}))["bounds"]
 
     async def close(self) -> None:
         if self._ctx is not None:
