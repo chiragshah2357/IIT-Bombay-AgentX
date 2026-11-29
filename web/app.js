@@ -407,9 +407,11 @@ $("#setup-locations").addEventListener("click", async (e) => {
   const b = e.currentTarget;
   b.disabled = true; b.textContent = "Opening Chrome…";
   try {
-    await api("/api/browser/setup", { method: "POST" });
+    const r = await fetch("/api/browser/setup", { method: "POST" });
+    const body = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(body.detail || "Couldn't open Chrome.");
     toast("A Chrome window opened with the stores. Set your delivery pincode on each, then close it.");
-  } catch (_) { toast("Couldn't open Chrome. Is it installed?"); }
+  } catch (err) { toast(err.message || "Couldn't open Chrome."); }
   b.disabled = false; b.textContent = "Set delivery location on stores";
 });
 $("#prefs-clear").addEventListener("click", async () => {
@@ -419,8 +421,14 @@ $("#prefs-clear").addEventListener("click", async () => {
 });
 
 // ---------- hosted preview (Vercel etc.): no agents server behind this page ----------
-const HOSTED = !["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)
-  || new URLSearchParams(location.search).has("hosted");
+// A static host (e.g. Vercel) has no agents server behind it: /api/health won't answer there.
+async function isHostedPreview() {
+  if (new URLSearchParams(location.search).has("hosted")) return true;
+  try {
+    const r = await fetch("/api/health", { cache: "no-store" });
+    return !(r.ok && (await r.json()).ok);
+  } catch (_) { return true; }
+}
 function showHostedPreview() {
   $("#hosted-note").hidden = false;
   $("#browser-hint").remove();
@@ -440,12 +448,11 @@ for (const n of [document.documentElement, document.body, $(".layout"), $(".thre
   n.addEventListener("scroll", () => { n.scrollTop = 0; n.scrollLeft = 0; });
 }
 resetAgents();
-if (HOSTED) {
-  showHostedPreview();
-} else {
+autosize();
+isHostedPreview().then((hosted) => {
+  if (hosted) { showHostedPreview(); return; }
   connect();
   loadChats();
   const startChat = new URLSearchParams(location.search).get("chat");
   if (startChat) openChat(startChat);
-}
-autosize();
+});

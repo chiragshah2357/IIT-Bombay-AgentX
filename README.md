@@ -97,6 +97,19 @@ It serves the landing page, and `/app` explains that searches run on the machine
 need a real Chrome window and a disk. `web/vercel.json` maps the routes. The full app needs a machine that can run
 Chrome, such as the laptop running the server.
 
+### Full app on a container host (Railway, Render)
+
+The repo's `Dockerfile` packages the server, Google Chrome and a virtual screen (Xvfb), so a container host can run the
+whole app:
+
+1. Create a new service from this GitHub repo; the host detects the `Dockerfile`.
+2. Add the environment variable `ANTHROPIC_API_KEY`. The host sets `PORT`; the container listens on it.
+3. Give the service at least 2 GB of memory (Chrome reads 4 store pages at once) and generate a public domain.
+
+Notes: "Set delivery location on stores" is turned off there, since nobody can see the server's screen. Stores may show
+bot checks to cloud-server traffic; Alpaca marks those stores blocked rather than getting past them. Chats and settings
+live on the container's disk and reset on redeploy unless the host provides a persistent volume mounted at `/app/data`.
+
 ## Test suite and reports
 
 Every search writes `reports/<run_id>/` with `report.html`, `trace.json` and `screens/*.jpg`.
