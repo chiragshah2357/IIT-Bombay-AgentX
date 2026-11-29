@@ -1,0 +1,110 @@
+/* Landing page. Quiet everywhere except the hero's example run, which carries the idea. */
+.nav {
+  position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between;
+  padding: 14px clamp(20px, 5vw, 64px); background: rgba(255, 255, 255, .92); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.nav nav { display: flex; align-items: center; gap: 26px; }
+.nav nav a:not(.btn) { text-decoration: none; color: var(--slate); font-size: 14px; }
+.nav nav a:not(.btn):hover { color: var(--ink); }
+
+main > section { padding: 0 clamp(20px, 5vw, 64px); max-width: 1240px; margin: 0 auto; }
+
+/* ---------- hero ---------- */
+.hero {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(32px, 5vw, 72px);
+  align-items: center; padding-top: clamp(48px, 8vw, 104px) !important; padding-bottom: clamp(56px, 8vw, 112px) !important;
+}
+.hero h1 {
+  font-size: clamp(40px, 5.6vw, 68px); line-height: 1.02; letter-spacing: -.035em; font-weight: 600; margin: 0 0 22px;
+  max-width: 11ch;
+}
+.lede { font-size: 18px; line-height: 1.6; color: var(--slate); max-width: 52ch; margin: 0 0 28px; }
+.cta { display: flex; gap: 10px; flex-wrap: wrap; }
+.fine { font-size: 13px; color: var(--muted); margin: 18px 0 0; }
+
+.run {
+  margin: 0; background: var(--bone-2); border: 1px solid var(--line); border-radius: 14px; padding: 22px;
+  font-size: 14px;
+}
+.run figcaption { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+.run-ask {
+  display: inline-block; background: var(--ink); color: var(--paper); padding: 9px 14px; border-radius: 12px 12px 12px 4px;
+  font-weight: 500;
+}
+.run-answers { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 16px; }
+.run-answers span {
+  background: var(--paper); border: 1px solid var(--stone); border-radius: 99px; padding: 3px 11px; font-size: 13px; color: var(--slate);
+}
+.run-table { width: 100%; border-collapse: collapse; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-panel); overflow: hidden; }
+.run-table th { white-space: nowrap; text-align: left; font-weight: 500; font-size: 12px; color: var(--muted); padding: 9px 12px; border-bottom: 1px solid var(--line); }
+.run-table td { padding: 11px 12px; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--slate); }
+.run-table tr:last-child td { border-bottom: 0; }
+.run-table td:first-child { color: var(--ink); font-weight: 600; white-space: nowrap; }
+.run-table td b { color: var(--ink); font-size: 15px; }
+.run-table s { display: block; color: var(--muted); font-size: 12px; }
+.run-table tr.top td { background: var(--mauve-soft); }
+.run-table q {
+  display: block; quotes: none; margin-top: 6px; font-size: 12px; color: var(--plum);
+  border-left: 2px solid var(--mauve); padding-left: 8px;
+}
+.run-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 12px; color: var(--muted); }
+
+/* ---------- why ---------- */
+h2 { font-size: clamp(28px, 3.4vw, 40px); letter-spacing: -.025em; line-height: 1.1; font-weight: 600; margin: 0 0 12px; }
+.section-lede { color: var(--slate); font-size: 17px; max-width: 60ch; margin: 0 0 32px; }
+.why, .how { padding-top: clamp(56px, 7vw, 96px) !important; padding-bottom: clamp(40px, 5vw, 64px) !important; border-top: 1px solid var(--line); }
+.compare { width: 100%; border-collapse: collapse; font-size: 15px; }
+.compare th, .compare td { text-align: left; padding: 14px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.compare thead th { font-weight: 600; font-size: 14px; }
+.compare thead th:nth-child(2) { color: var(--muted); }
+.compare tbody th { font-weight: 500; color: var(--slate); width: 16%; white-space: nowrap; }
+.compare td:nth-child(2) { color: var(--muted); width: 36%; }
+.compare td:nth-child(3) { color: var(--ink); background: var(--bone-2); }
+.compare thead th:nth-child(3) { background: var(--bone-2); border-radius: 8px 8px 0 0; }
+
+/* ---------- how: a real sequence, so one numbered row per agent ---------- */
+.flow { list-style: none; counter-reset: step; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+.flow > li {
+  counter-increment: step; display: grid; grid-template-columns: 56px minmax(140px, 220px) minmax(0, 1fr);
+  column-gap: 16px; align-items: start; padding: 20px 0; border-bottom: 1px solid var(--line);
+}
+.flow > li::before {
+  content: counter(step); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px;
+  background: var(--bone); color: var(--ink); font-weight: 600; font-size: 13px; grid-row: span 3;
+}
+.flow h3 { margin: 2px 0 0; font-size: 18px; letter-spacing: -.01em; grid-row: span 3; }
+.flow p { margin: 0; color: var(--slate); font-size: 15px; max-width: 68ch; grid-column: 3; }
+.flow .aside { margin-top: 8px; font-size: 13px; color: var(--plum); }
+.flow .fan { background: var(--bone-2); padding-left: 0; }
+.flow .fan::before { background: var(--plum); color: var(--paper); }
+.stores { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 12px 0 0; grid-column: 3; }
+.stores li { border: 1px solid var(--stone); background: var(--paper); border-radius: 99px; padding: 3px 11px; font-size: 13px; }
+
+/* ---------- proof ---------- */
+.proof {
+  display: flex; align-items: center; justify-content: space-between; gap: 32px; margin: clamp(48px, 6vw, 88px) auto !important;
+  padding: clamp(28px, 4vw, 44px) !important; background: var(--bone); border-radius: 14px; max-width: calc(1240px - 2 * clamp(20px, 5vw, 64px)) !important;
+}
+.proof p { margin: 0; color: var(--slate); max-width: 64ch; }
+.proof .btn { flex: none; }
+
+.foot {
+  display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 24px clamp(20px, 5vw, 64px) 40px;
+  border-top: 1px solid var(--line); font-size: 13px; color: var(--muted);
+}
+
+/* ---------- small screens ---------- */
+@media (max-width: 960px) {
+  .hero { grid-template-columns: 1fr; }
+  .flow > li { grid-template-columns: 44px minmax(0, 1fr); }
+  .flow h3 { grid-row: auto; grid-column: 2; margin-bottom: 6px; }
+  .flow p, .stores { grid-column: 2; }
+  .proof { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 640px) {
+  .nav nav a:not(.btn) { display: none; }
+  .compare tbody th { white-space: normal; }
+  .compare th, .compare td { padding: 12px 8px; font-size: 14px; }
+  .run-table th:nth-child(4), .run-table td:nth-child(4) { display: none; }
+}

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alpaca evidence: {{ t.request }}</title>
+<style>
+  /* Self-contained on purpose: the report must look right when opened from a Drive folder. Same tokens as the site. */
+  @import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap");
+  :root { --paper:#fff; --bone:#f3f2f1; --bone-2:#faf9f7; --stone:#dfddda; --line:#e8e6e3; --ink:#1d1e20; --slate:#515457;
+          --muted:#84878b; --plum:#744a6e; --mauve:#bfacbc; --mauve-soft:#f3eef2; --ok:#2f6b4f; --ok-soft:#e7f1ec;
+          --warn:#8a6a1f; --warn-soft:#f6efdf; --bad:#a33a32; --bad-soft:#f7e7e5; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 "Instrument Sans", system-ui, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: var(--plum); text-decoration: none; } a:hover { text-decoration: underline; }
+  .bar { display: flex; align-items: center; justify-content: space-between; padding: 14px clamp(20px, 5vw, 56px); border-bottom: 1px solid var(--line); }
+  .wordmark { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; letter-spacing: -.01em; color: var(--ink); }
+  .mark { width: 22px; height: 22px; border-radius: 5px; background: var(--ink); position: relative; }
+  .mark::after { content: ""; position: absolute; right: 4px; bottom: 4px; width: 7px; height: 7px; border-radius: 2px; background: var(--mauve); }
+  .bar span { color: var(--muted); font-size: 13px; }
+  main { max-width: 1120px; margin: 0 auto; padding: 36px clamp(20px, 5vw, 56px) 72px; }
+  h1 { font-size: clamp(28px, 3.4vw, 40px); letter-spacing: -.03em; line-height: 1.1; font-weight: 600; margin: 0 0 8px; }
+  h2 { font-size: 20px; letter-spacing: -.015em; margin: 44px 0 12px; font-weight: 600; }
+  .meta { color: var(--muted); font-size: 13px; margin: 0; }
+  .lede { color: var(--slate); max-width: 72ch; margin: 18px 0 0; font-size: 16px; }
+  .stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 28px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .stats div { padding: 16px 18px; border-left: 1px solid var(--line); background: var(--bone-2); }
+  .stats div:first-child { border-left: 0; }
+  .stats b { display: block; font-size: 24px; letter-spacing: -.02em; font-weight: 600; }
+  .stats span { color: var(--slate); font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .wrap { border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+  th { text-align: left; font-weight: 500; font-size: 12px; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--bone-2); white-space: nowrap; }
+  td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  tr.top td { background: var(--mauve-soft); }
+  .rank { font-weight: 700; color: var(--plum); width: 28px; }
+  .store { font-weight: 600; white-space: nowrap; }
+  .store small { display: block; font-weight: 400; color: var(--ok); }
+  .why { font-size: 12px; color: var(--slate); margin-top: 4px; }
+  .muted, .caveat { font-size: 12px; color: var(--muted); }
+  .price { white-space: nowrap; } .price b { display: block; font-size: 15px; } .price s { color: var(--muted); font-size: 12px; }
+  .deal { white-space: normal; font-size: 12px; color: var(--plum); margin-top: 4px; min-width: 120px; }
+  .tag { display: inline-block; font-size: 11px; border-radius: 4px; padding: 1px 6px; margin: 0 4px 4px 0; background: var(--bone); color: var(--muted); }
+  .tag.yes { background: var(--ok-soft); color: var(--ok); } .tag.no { background: var(--bad-soft); color: var(--bad); text-decoration: line-through; }
+  .pill { font-size: 12px; border-radius: 99px; padding: 2px 10px; border: 1px solid var(--line); color: var(--slate); white-space: nowrap; }
+  .pill.ok { color: var(--ok); border-color: #cfe2d8; } .pill.blocked, .pill.error { color: var(--bad); border-color: #ecd1ce; }
+  .pill.timeout, .pill.no_results, .pill.needs_location { color: var(--warn); border-color: #eadfc4; }
+  .quote { display: block; margin-top: 4px; font-size: 12px; color: var(--plum); border-left: 2px solid var(--mauve); padding-left: 8px; }
+  .qa { display: grid; gap: 10px; }
+  .qa div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
+  .qa .opts { font-size: 12px; color: var(--muted); }
+  .qa b { align-self: center; background: var(--ink); color: var(--paper); border-radius: 99px; padding: 3px 12px; font-size: 13px; font-weight: 500; white-space: nowrap; }
+  .spec { padding: 16px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--bone-2); }
+  .spec code { font: inherit; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+  .shots figure { margin: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--bone-2); }
+  .shots img { width: 100%; display: block; aspect-ratio: 1366 / 900; object-fit: cover; object-position: top; }
+  .shots figcaption { padding: 8px 10px; font-size: 12px; color: var(--slate); }
+  .timeline { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--line); }
+  .timeline li { position: relative; padding: 6px 0 6px 18px; font-size: 13px; color: var(--slate); }
+  .timeline li::before { content: ""; position: absolute; left: -5px; top: 13px; width: 8px; height: 8px; border-radius: 50%; background: var(--stone); }
+  .timeline li.done::before, .timeline li.ok::before { background: var(--ok); }
+  .timeline li.warn::before, .timeline li.blocked::before { background: #c9a24a; }
+  .timeline li.error::before { background: var(--bad); }
+  .timeline li.start::before { background: var(--plum); }
+  .timeline .t { display: inline-block; width: 52px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .timeline b { color: var(--ink); font-weight: 600; }
+  .foot { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+  @media (max-width: 760px) { .stats { grid-template-columns: repeat(2, 1fr); } .stats div { border-left: 0; border-top: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <span class="wordmark">{% if logo.mark %}<img src="{{ logo.mark }}" alt="" style="height:31px"><img src="{{ logo.word }}" alt="Alpaca" style="height:13px;margin-top:4px">{% else %}Alpaca{% endif %}</span>
+  <span>Evidence report</span>
+</header>
+<main>
+  <h1>“{{ t.request }}”</h1>
+  <p class="meta">Run {{ t.run_id }}, {{ t.written_at }}</p>
+  {% if s.summary %}<p class="lede">{{ s.summary }}</p>{% endif %}
+
+  {% set ok_stores = s.store_results | selectattr("status", "equalto", "ok") | list %}
+  <div class="stats">
+    <div><b>{{ s.store_results | length }}</b><span>stores checked, {{ ok_stores | length }} answered</span></div>
+    <div><b>{{ s.listings | length }}</b><span>listings with a verified price</span></div>
+    <div><b>{{ t.questions_and_answers | length }}</b><span>questions asked</span></div>
+    <div><b>{% if t.timing and t.timing.results_after_answers_s is not none %}{{ "%.0f" | format(t.timing.results_after_answers_s) }} s{% else %}{{ "%.0f" | format(t.duration_s) }} s{% endif %}</b><span>{% if t.timing and t.timing.results_after_answers_s is not none %}from your answers to results{% else %}total run time{% endif %}</span></div>
+    <div><b>{{ "{:,}".format(t.usage_total.input_tokens + t.usage_total.output_tokens) }}</b><span>tokens used</span></div>
+  </div>
+
+  <h2>Ranked results</h2>
+  {% if s.ranking %}
+  <div class="wrap"><table>
+    <thead><tr><th></th><th>Store</th><th>Product</th><th>You pay</th><th>Payment</th><th>Delivery</th></tr></thead>
+    <tbody>
+    {% for r in s.ranking %}{% set l = listings.get(r.listing_id) %}{% if l %}{% set e = effective.get(r.listing_id, {}) %}
+      <tr class="{{ 'top' if loop.first else '' }}">
+        <td class="rank">{{ r.rank }}</td>
+        <td class="store">{{ l.store }}{% if l.is_official %}<small>Official seller</small>{% endif %}</td>
+        <td><a href="{{ l.url }}">{{ l.title }}</a>{% if l.variant %} <span class="muted">{{ l.variant }}</span>{% endif %}
+          <div class="why">{{ r.reasons | join(". ") }}</div>
+          {% if r.caveats %}<div class="caveat">{{ r.caveats | join(". ") }}</div>{% endif %}
+          <span class="quote">Price read from the page: “{{ l.evidence_quote }}”</span></td>
+        <td class="price">{% if e.unit_price is defined and e.unit_price < l.price %}<b>{{ e.unit_price | inr }}</b><s>{{ l.price | inr }}</s>{% else %}<b>{{ l.price | inr }}</b>{% endif %}
+          {% if e.unlock_hint %}<div class="deal">{{ e.unlock_hint }}</div>{% endif %}
+          {% for p in e.possible or [] %}<div class="deal">With the right card: {{ p }}</div>{% endfor %}</td>
+        <td><span class="tag {{ 'yes' if l.payment.cod is sameas true else 'no' if l.payment.cod is sameas false else '' }}">COD{{ '' if l.payment.cod is not none else ' ?' }}</span><span class="tag {{ 'yes' if l.payment.card is sameas true else 'no' if l.payment.card is sameas false else '' }}">Card{{ '' if l.payment.card is not none else ' ?' }}</span><span class="tag {{ 'yes' if l.payment.upi is sameas true else 'no' if l.payment.upi is sameas false else '' }}">UPI{{ '' if l.payment.upi is not none else ' ?' }}</span></td>
+        <td class="muted">{{ l.delivery_text or "Not shown" }}</td>
+      </tr>
+    {% endif %}{% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p class="lede">No store returned a matching product with a price on the page. The store table below says why.</p>{% endif %}
+
+  {% if t.questions_and_answers %}
+  <h2>Questions the agents asked</h2>
+  <div class="qa">
+    {% for qa in t.questions_and_answers %}
+    <div><span>{{ qa.text }}{% if qa.options %}<br><span class="opts">Options: {{ qa.options | join(", ") }}</span>{% endif %}</span><b>{{ qa.answer or "No answer" }}</b></div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if s.spec %}
+  <h2>What it searched for</h2>
+  <div class="spec"><b>{{ s.spec.name }}</b>. Search text <code>{{ s.spec.search_query }}</code>
+    {% if s.spec.budget_min or s.spec.budget_max %}, budget {{ s.spec.budget_min | inr if s.spec.budget_min else "any" }} to {{ s.spec.budget_max | inr if s.spec.budget_max else "any" }} (applied as each store's price filter where supported){% endif %}{% if s.spec.pincode %}, pincode {{ s.spec.pincode }}{% endif %}{% if s.spec.urgency %}, {{ s.spec.urgency }}{% endif %}.
+    {% if s.spec.match_rules %}<div class="muted" style="margin-top:6px">A product had to meet: {{ s.spec.match_rules | join("; ") }}</div>{% endif %}
+  </div>
+  {% endif %}
+
+  <h2>Every store checked</h2>
+  <div class="wrap"><table>
+    <thead><tr><th>Store</th><th>Result</th><th>Verified listings</th><th>Note</th></tr></thead>
+    <tbody>
+    {% for r in s.store_results %}
+      <tr><td class="store"><a href="{{ r.url }}">{{ r.store }}</a></td><td><span class="pill {{ r.status }}">{{ r.status | replace("_", " ") }}</span></td>
+          <td>{{ r.listings | length }}</td><td class="muted">{{ r.note or "—" }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+
+  <h2>All verified listings</h2>
+  <div class="wrap"><table>
+    <thead><tr><th>Store</th><th>Product</th><th>Price</th><th>Rating</th><th>Seller</th></tr></thead>
+    <tbody>
+    {% for l in s.listings %}{% set tr = trust.get(l.id, {}) %}
+      <tr><td class="store">{{ l.store }}</td>
+          <td><a href="{{ l.url }}">{{ l.title }}</a><span class="quote">“{{ l.evidence_quote }}”</span>{% if l.screenshot %} <a class="muted" href="{{ l.screenshot }}">screenshot</a>{% endif %}</td>
+          <td class="price"><b>{{ l.price | inr }}</b>{% if l.mrp %}<s>{{ l.mrp | inr }}</s>{% endif %}</td>
+          <td>{{ l.rating or "—" }}{% if l.review_count %} <span class="muted">({{ "{:,}".format(l.review_count) }})</span>{% endif %}{% if tr.adjusted_rating %}<div class="muted">weighted {{ tr.adjusted_rating }}</div>{% endif %}</td>
+          <td>{{ l.seller or "—" }}{% if l.is_official %} <span class="pill ok">official</span>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+
+  <h2>Store pages as the agents saw them</h2>
+  <div class="shots">
+    {% for r in s.store_results %}{% for shot in r.screenshots %}
+    <figure><a href="{{ shot }}"><img src="{{ shot }}" alt="{{ r.store }} page" loading="lazy"></a><figcaption>{{ r.store }}</figcaption></figure>
+    {% endfor %}{% endfor %}
+  </div>
+
+  <h2>Agent timeline</h2>
+  <ol class="timeline">
+    {% for e in t.events %}<li class="{{ e.status }}"><span class="t">{{ e.t }} s</span><b>{{ e.agent }}</b> {{ e.message }}</li>{% endfor %}
+  </ol>
+
+  <h2>Tokens by agent</h2>
+  <div class="wrap"><table>
+    <thead><tr><th>Agent</th><th>Calls</th><th>Input tokens</th><th>Output tokens</th></tr></thead>
+    <tbody>{% for name, u in t.usage.items() %}<tr><td>{{ name }}</td><td>{{ u.calls }}</td><td>{{ "{:,}".format(u.input_tokens) }}</td><td>{{ "{:,}".format(u.output_tokens) }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+
+  <p class="foot">Prices, stock and offers were read from each store's own page at the time of this search. Every price above
+    appears word for word on the page it came from; listings whose price couldn't be found on the page were dropped.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,63 @@
+# Our benchmark (there is no organiser test set). Each case runs the full pipeline.
+# `shopper` is the hidden profile the simulated shopper answers from — the agents never see it directly.
+# `expect.must_check` lists stores that must at least be attempted for this product.
+cases:
+  - id: coffee-french-press
+    request: good quality coffee
+    shopper: {brew: French press, form: ground (coarse), roast: medium, budget: "₹500–₹1,000", pincode: "400076", urgency: "Within a week"}
+    expect: {must_check: [Amazon, Flipkart, BigBasket]}
+
+  - id: nike-pegasus
+    request: Nike running shoes
+    shopper: {model: Pegasus, size: UK 9, use: road running, budget: "under ₹8,000", pincode: "400076", urgency: "Can wait for a good deal", cards: [HDFC]}
+    expect: {must_check: [Amazon, Flipkart, Myntra, Ajio]}
+
+  - id: earbuds-3k
+    request: wireless earbuds under 3k
+    shopper: {use: gym and calls, platform: Android, anc: nice to have, pincode: "560001", urgency: "1–2 days"}
+    expect: {must_check: [Amazon, Flipkart, Croma]}
+
+  - id: matte-lipstick
+    request: a matte lipstick that lasts all day
+    shopper: {shade: nude / brown, finish: matte, skin: medium tone, budget: "under ₹800", pincode: "110001", urgency: "Within a week"}
+    expect: {must_check: [Nykaa, Amazon, Myntra]}
+
+  - id: wedding-kurta
+    request: kurta for my cousin's wedding
+    shopper: {gender: men, size: L, colour: maroon or cream, fabric: silk blend, budget: "₹1,500–₹3,000", pincode: "400076", urgency: "Within a week"}
+    expect: {must_check: [Myntra, Ajio, Amazon]}
+
+  - id: whey-protein
+    request: whey protein 1kg
+    shopper: {goal: lean muscle, flavour: chocolate, diet: vegetarian ok, budget: "₹1,500–₹2,500", pincode: "411001", urgency: "1–2 days"}
+    expect: {must_check: [Amazon, Flipkart]}
+
+  - id: college-laptop
+    request: laptop for college
+    shopper: {use: coding + browsing, screen: 14 inch, os: Windows, ram: 16GB, budget: "₹50,000–₹65,000", pincode: "400076", urgency: "Can wait for a good deal", cards: [SBI, ICICI]}
+    expect: {must_check: [Amazon, Flipkart, Croma]}
+
+  - id: basmati-rice
+    request: basmati rice 5 kg
+    shopper: {use: daily cooking, grain: long grain, brand: no preference, budget: "under ₹900", pincode: "400076", urgency: "1–2 days"}
+    expect: {must_check: [Amazon, BigBasket]}
+
+  - id: sunscreen-oily
+    request: sunscreen for oily skin
+    shopper: {spf: 50, finish: gel / matte, skin: oily, budget: "under ₹600", pincode: "600001", urgency: "Within a week"}
+    expect: {must_check: [Nykaa, Amazon]}
+
+  - id: mixer-grinder
+    request: mixer grinder
+    shopper: {jars: 3, power: 750W, use: Indian cooking daily, budget: "₹3,000–₹5,000", pincode: "400076", urgency: "Can wait for a good deal"}
+    expect: {must_check: [Amazon, Flipkart, Croma]}
+
+  - id: kids-school-bag
+    request: school bag for my 8 year old
+    shopper: {gender: girl, capacity: medium, feature: water resistant, budget: "under ₹1,500", pincode: "380001", urgency: "Within a week"}
+    expect: {must_check: [Amazon, Flipkart]}
+
+  - id: adidas-tshirt
+    request: adidas dri-fit t-shirt
+    shopper: {gender: men, size: M, colour: black, budget: "under ₹2,000", pincode: "400076", urgency: "Can wait for a good deal"}
+    expect: {must_check: [Myntra, Ajio, Amazon]}

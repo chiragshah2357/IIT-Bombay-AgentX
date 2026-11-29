@@ -1,0 +1,61 @@
+/* Alpaca — shared tokens. Palette taken from the reference: white paper, warm bone surfaces,
+   near-black ink, slate text, and a muted plum used only for live / selected states. */
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap");
+
+:root {
+  --paper: #ffffff;
+  --bone: #f3f2f1;
+  --bone-2: #faf9f7;
+  --stone: #dfddda;
+  --line: #e8e6e3;
+  --ink: #1d1e20;
+  --slate: #515457;
+  --muted: #84878b;
+  --plum: #744a6e;
+  --mauve: #bfacbc;
+  --mauve-soft: #f3eef2;
+  --ok: #2f6b4f;
+  --ok-soft: #e7f1ec;
+  --warn: #8a6a1f;
+  --warn-soft: #f6efdf;
+  --bad: #a33a32;
+  --bad-soft: #f7e7e5;
+
+  --r-btn: 6px;
+  --r-panel: 10px;
+  --font: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 15px/1.55 var(--font); -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+button, input, textarea, select { font: inherit; color: inherit; }
+img { max-width: 100%; display: block; }
+:focus-visible { outline: 2px solid var(--plum); outline-offset: 2px; border-radius: 4px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 40px; padding: 0 18px; border-radius: var(--r-btn); border: 1px solid var(--ink);
+  background: var(--ink); color: var(--paper); font-weight: 600; text-decoration: none; cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.btn:hover { background: #3a3b3e; border-color: #3a3b3e; }
+.btn.ghost { background: transparent; color: var(--ink); }
+.btn.ghost:hover { background: var(--bone); }
+.btn.small { height: 32px; padding: 0 12px; font-size: 13px; }
+.btn:disabled { opacity: .45; cursor: default; }
+
+.wordmark { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; font-weight: 700; letter-spacing: -.01em; text-decoration: none; }
+/* Logo: the alpaca line mark + the ALPACA wordmark, cut out of the supplied artwork (transparent PNGs). */
+.wordmark .logo-mark { height: 34px; width: auto; }
+.wordmark .logo-word { height: 14px; width: auto; margin-top: 5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+[hidden] { display: none !important; }

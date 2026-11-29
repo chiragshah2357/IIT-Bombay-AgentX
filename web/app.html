@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alpaca</title>
+  <link rel="icon" type="image/png" href="/static/favicon.png">
+  <link rel="stylesheet" href="/static/base.css?v=9">
+  <link rel="stylesheet" href="/static/app.css?v=9">
+</head>
+<body>
+  <header class="bar">
+    <div class="bar-left">
+      <button class="icon-btn only-narrow" id="toggle-chats" type="button" aria-label="Show chats">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <a class="wordmark" href="/"><img class="logo-mark" src="/static/alpaca-mark.png" alt="" width="22" height="31"><img class="logo-word" src="/static/alpaca-wordmark.png" alt="Alpaca" width="76" height="14"></a>
+    </div>
+    <div class="bar-right">
+      <span class="conn" id="conn-server" title="Agent server"><i></i>Server</span>
+      <span class="conn" id="conn-browser" title="The Chrome window the agents use to read stores"><i></i>Browser</span>
+      <button class="btn ghost small only-mid" id="toggle-agents" type="button">Agents</button>
+      <button class="btn ghost small" id="open-settings" type="button">Settings</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="chats" id="chats" aria-label="Your chats">
+      <button class="btn new-chat" id="new-chat" type="button">New chat</button>
+      <ul id="chat-list" class="chat-list"></ul>
+      <p class="chats-empty" id="chats-empty">Your chats appear here.</p>
+    </aside>
+
+    <main class="thread-wrap">
+      <div class="thread" id="thread" aria-live="polite">
+        <section class="empty" id="empty">
+          <h1>What are you shopping for?</h1>
+          <p>Describe it the way you'd tell a friend, or attach a photo of the product.</p>
+          <div class="examples">
+            <button type="button" class="example">good coffee for my french press</button>
+            <button type="button" class="example">Nike running shoes</button>
+            <button type="button" class="example">wireless earbuds under 3k</button>
+            <button type="button" class="example">sunscreen for oily skin</button>
+          </div>
+          <p class="hint" id="browser-hint" hidden>The browser that reads the stores isn't available. Check Google Chrome is installed and the server is running.</p>
+        </section>
+      </div>
+
+      <form class="composer" id="composer">
+        <div class="attach-preview" id="attach-preview" hidden>
+          <img id="attach-img" alt="Attached photo">
+          <span id="attach-name"></span>
+          <button type="button" class="icon-btn" id="attach-remove" aria-label="Remove photo">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <div class="composer-row">
+          <label class="icon-btn attach" title="Attach a product photo">
+            <input type="file" id="attach" accept="image/png,image/jpeg,image/webp" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 01-7.8-7.8l8.6-8.6a3.7 3.7 0 015.2 5.2l-8.6 8.6a1.8 1.8 0 01-2.6-2.6l8-8"/></svg>
+            <span class="sr">Attach a product photo</span>
+          </label>
+          <textarea id="input" rows="1" placeholder="Describe what you want, or attach a photo" aria-label="Message"></textarea>
+          <button class="btn" id="send" type="submit">Search</button>
+        </div>
+      </form>
+    </main>
+
+    <aside class="agents" id="agents" aria-label="Agents at work">
+      <div class="agents-head">
+        <h2>Agents</h2>
+        <span class="run-clock" id="run-clock">Idle</span>
+      </div>
+      <ol class="agent-list" id="agent-list"></ol>
+      <h3 class="log-title">Activity</h3>
+      <ol class="log" id="log"><li class="log-empty">Agent steps show here while a search runs.</li></ol>
+    </aside>
+  </div>
+
+  <dialog id="settings" class="settings" aria-labelledby="settings-title">
+    <form method="dialog" id="settings-form">
+      <header><h2 id="settings-title">Settings</h2>
+        <button class="icon-btn" value="cancel" aria-label="Close settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </header>
+      <p class="settings-note">Saved on this computer only. The agents use these so they don't ask again.</p>
+      <div class="fields">
+        <label>Name<input name="name" autocomplete="name"></label>
+        <label>Email<input name="email" type="email" autocomplete="email"></label>
+        <label>Phone<input name="phone" type="tel" autocomplete="tel"></label>
+        <label>Delivery pincode<input name="pincode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="400057"></label>
+        <label class="wide">Address<textarea name="address" rows="2" autocomplete="street-address"></textarea></label>
+        <label class="wide">Cards you have, by bank<input name="cards" placeholder="HDFC, SBI">
+          <small>Bank names only, never card numbers. Bank offers on these cards are applied to prices automatically.</small></label>
+      </div>
+      <section class="learned">
+        <h3>Delivery location on stores</h3>
+        <p class="prefs-summary">Some stores (BigBasket, JioMart, Croma) only show products after you pick a location, and
+          delivery dates depend on it. Open the stores once and set your pincode on each; it's remembered.</p>
+        <button type="button" class="btn ghost small" id="setup-locations">Set delivery location on stores</button>
+      </section>
+      <section class="learned">
+        <h3>What I've learned about you</h3>
+        <p id="prefs-summary" class="prefs-summary">Nothing yet. This fills in as you shop.</p>
+        <ul id="prefs-facts" class="prefs-facts"></ul>
+        <button type="button" class="btn ghost small" id="prefs-clear">Forget what you've learned</button>
+      </section>
+      <footer>
+        <button class="btn ghost" value="cancel">Cancel</button>
+        <button class="btn" id="settings-save" value="default">Save settings</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script src="/static/app.js?v=9"></script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alpaca: shopping search that asks, checks and proves</title>
+  <meta name="description" content="Describe a product or show a photo. AI agents ask what matters, read every major Indian store in your budget, and show what you'd really pay.">
+  <link rel="icon" type="image/png" href="/static/favicon.png">
+  <link rel="stylesheet" href="/static/base.css?v=9">
+  <link rel="stylesheet" href="/static/landing.css?v=9">
+</head>
+<body>
+  <header class="nav">
+    <a class="wordmark" href="/"><img class="logo-mark" src="/static/alpaca-mark.png" alt="" width="22" height="31"><img class="logo-word" src="/static/alpaca-wordmark.png" alt="Alpaca" width="76" height="14"></a>
+    <nav aria-label="Page">
+      <a href="#why">Why not just Google it</a>
+      <a href="#how">How it works</a>
+      <a class="btn small" href="/app">Start shopping</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <h1>Shopping search that asks, checks and proves.</h1>
+        <p class="lede">Describe what you want in plain words, or show a photo. A team of AI agents asks the
+          few questions that change the answer, reads every major Indian store in your budget, works out what
+          you'd really pay after offers, and shows you the page each price came from.</p>
+        <div class="cta">
+          <a class="btn" href="/app">Start shopping</a>
+          <a class="btn ghost" href="#how">See how it works</a>
+        </div>
+        <p class="fine">Prototype. Runs on your computer and reads the stores in its own Chrome window. No account needed.</p>
+      </div>
+
+      <figure class="run" aria-label="Example run">
+        <figcaption>Example run</figcaption>
+        <div class="run-ask">good coffee for my french press</div>
+        <div class="run-answers" aria-label="Answers to the agent's questions">
+          <span>Ground, coarse</span><span>Medium roast</span><span>Under ₹500</span><span>400057</span>
+        </div>
+        <table class="run-table">
+          <thead><tr><th>Store</th><th>Product</th><th>You pay</th><th>Payment</th></tr></thead>
+          <tbody>
+            <tr class="top">
+              <td>Amazon</td>
+              <td>Medium roast ground coffee, 250 g, French press grind
+                <q>₹449 · FREE delivery Tue, 1 Dec</q></td>
+              <td><b>₹449</b></td><td>COD, UPI</td>
+            </tr>
+            <tr><td>BigBasket</td><td>Arabica ground coffee, 200 g</td><td><b>₹399</b><s>₹420</s></td><td>UPI, card</td></tr>
+            <tr><td>Flipkart</td><td>Medium roast filter grind, 250 g</td><td><b>₹475</b></td><td>COD</td></tr>
+          </tbody>
+        </table>
+        <div class="run-foot"><span>Every price read from the store's own page</span><span>3 stores in 28 s</span></div>
+      </figure>
+    </section>
+
+    <section id="why" class="why">
+      <h2>Why not just Google it?</h2>
+      <p class="section-lede">A search engine finds pages. Alpaca does the part you'd otherwise do yourself in
+        eight open tabs.</p>
+      <table class="compare">
+        <thead><tr><th></th><th>A regular search</th><th>Alpaca</th></tr></thead>
+        <tbody>
+          <tr><th>What you type</th><td>Keywords, then filters on every site</td><td>Plain words or a product photo</td></tr>
+          <tr><th>Questions</th><td>None. You guess the right keywords</td><td>Two to four that actually change the pick</td></tr>
+          <tr><th>Stores</th><td>Links and ads you open one by one</td><td>Up to ten relevant stores read for you, with your budget as each store's own filter</td></tr>
+          <tr><th>Price</th><td>The listed price</td><td>What you'd pay after bank offers, coupons, bundles and delivery</td></tr>
+          <tr><th>Payment</th><td>Found out at checkout</td><td>Cash on delivery, card and UPI shown per store</td></tr>
+          <tr><th>Proof</th><td>Trust the snippet</td><td>The exact page text and a screenshot behind every price</td></tr>
+          <tr><th>Memory</th><td>Starts from zero every time</td><td>Remembers your size, budget, brands and pincode</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="how" class="how">
+      <h2>How it works</h2>
+      <p class="section-lede">Ten agents, each with one job. You can watch every one of them work, live, beside the chat.</p>
+      <ol class="flow">
+        <li><h3>Router</h3><p>Reads your message and the conversation so far: a new search, a change to the last one, or a question about results.</p>
+          <p class="aside">If you attached a photo, the Vision agent first identifies the product: brand, model, colour.</p></li>
+        <li><h3>Clarifier</h3><p>Works out what your request leaves open and asks only what changes the answer: size for shoes, grind for coffee. Never your pincode twice.</p></li>
+        <li><h3>Query planner</h3><p>Turns your answers into a short search a shopper would type, plus the rules a product must meet. Your budget becomes each store's own price filter.</p></li>
+        <li class="fan"><h3>Store workers</h3><p>Store discovery picks up to ten stores that sell this kind of product, then one worker per store reads its results page in Alpaca's own Chrome window, four at a time. A product only counts if its price is literally on the page.</p>
+          <ul class="stores" aria-label="Stores">
+            <li>Amazon</li><li>Flipkart</li><li>Myntra</li><li>Ajio</li><li>Nykaa</li><li>Purplle</li><li>BigBasket</li><li>JioMart</li><li>Croma</li><li>Reliance Digital</li><li>Vijay Sales</li><li>Decathlon</li><li>Pepperfry</li><li>Tata CLiQ</li><li>Snapdeal</li>
+          </ul></li>
+        <li><h3>Deals</h3><p>Works out the real price: bank offers on your saved cards, coupons, buy-two deals and delivery. Plain arithmetic, not a guess.</p></li>
+        <li><h3>Trust</h3><p>Official store or third-party seller, and ratings weighted by how many people left them.</p></li>
+        <li><h3>Ranker</h3><p>Puts it together for you: match, budget, delivery date, trust and payment, with a reason for every position.</p>
+          <p class="aside">Afterwards the Preference agent notes what you chose, so the next search asks less.</p></li>
+      </ol>
+    </section>
+
+    <section class="proof">
+      <div>
+        <h2>Every search leaves a receipt.</h2>
+        <p>Each run writes an evidence report: the questions asked, every store's page as a screenshot, the exact
+          text each price was read from, and how long each agent took. If a store blocks us or needs a delivery
+          location, the report says so instead of quietly leaving it out.</p>
+      </div>
+      <a class="btn" href="/app">Start shopping</a>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>Built for AgentX, the Agentic Commerce Challenge at Techfest, IIT Bombay 2026.</span>
+    <span>Prices and stock come from each store at the time of the search.</span>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Alpaca</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="../icons/mark.png" alt="" height="22"> Alpaca</div>
+    <div class="status">
+      <span id="dot-server" class="dot" title="Agent server"></span><span class="label">server</span>
+      <span id="dot-ext" class="dot" title="Browser link"></span><span class="label">browser</span>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-view="shop">Shop</button>
+    <button class="tab" data-view="agents">Agents <span id="agent-count" class="count"></span></button>
+  </nav>
+
+  <section id="view-shop" class="view active">
+    <div id="feed" class="feed">
+      <div class="hint">
+        <b>What do you want to buy?</b>
+        <p>Say it the way you'd tell a friend. I'll ask a couple of questions, check every store that sells it,
+          and show what you'd really pay.</p>
+        <div class="examples">
+          <button class="example">good quality coffee for my French press</button>
+          <button class="example">Nike running shoes</button>
+          <button class="example">wireless earbuds under 3k</button>
+        </div>
+        <p class="setup">First time? <button id="setup-locations" class="linkbtn" type="button">Set store locations</button>
+          — opens Amazon, Flipkart, BigBasket and Croma so you can set your delivery pincode once.</p>
+      </div>
+    </div>
+    <form id="ask" class="composer">
+      <textarea id="request" rows="2" placeholder="e.g. good quality coffee"></textarea>
+      <button id="send" type="submit">Find it</button>
+    </form>
+  </section>
+
+  <section id="view-agents" class="view">
+    <div class="agents-head">
+      <div id="tokens" class="muted">No run yet</div>
+      <div class="head-actions">
+        <button id="setup-locations-2" class="secondary" type="button">Set store locations</button>
+        <button id="run-tests" class="secondary">Run test suite</button>
+      </div>
+    </div>
+    <ol id="timeline" class="timeline"></ol>
+  </section>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>
