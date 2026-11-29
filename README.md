@@ -31,7 +31,7 @@ Design: [docs/design.md](docs/design.md).
    copy .env.example .env      # then put your Claude API key after ANTHROPIC_API_KEY=
    uvicorn app.main:app --port 8000
    ```
-2. Open **http://localhost:8000**. The server reads the stores in its own minimized Chrome window, so no extension is
+2. Open **http://localhost:8000**. The server reads the stores in its own off-screen Chrome window, so no extension is
    needed. In the app, open **Settings** and use **Set delivery location on stores** once.
 3. **Optional, the Chrome extension** instead of the server's own Chrome: start the server with
    `AGENTX_BROWSER=extension`, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick
@@ -57,7 +57,7 @@ With the server running, open **http://localhost:8000**.
     ask your pincode again, and bank offers on your cards are applied to prices.
   - The Preference agent learns from past chats (sizes, brands, budgets). See and clear it in Settings.
 - **No extension needed.** The server reads the stores itself in its own Chrome window (Playwright driving your
-  installed Google Chrome), which starts minimized and reads 4 pages at a time. It uses its own profile in
+  installed Google Chrome), which opens off-screen (invisible) and reads 4 pages at a time. It uses its own profile in
   `data/browser-profile`, separate from your normal Chrome. Hidden "headless" mode isn't used because some stores
   (e.g. Myntra) refuse it.
 - **Settings, then "Set delivery location on stores"** opens Amazon, Flipkart, BigBasket, JioMart and Croma in that
